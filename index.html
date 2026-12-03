@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAWG — Home Calisthenics & Band RPG</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: #283042;
+      --accent: #ff4d2e;
+      --accent-glow: rgba(255, 77, 46, 0.25);
+      --green: #22c55e;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 90px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+
+    .brand-tag {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .reset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* Character Arena */
+    .arena {
+      background: radial-gradient(circle at 50% 35%, #1e2536 0%, #11151d 75%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rank-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lvl-pill {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .rank-name {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .xp-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .xp-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #0b0d12;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .avatar-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .svg-wrap {
+      width: 185px;
+      height: 225px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .xp-toast {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .xp-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .muscle-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .m-stat {
+      background: rgba(11, 13, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .m-stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .m-stat-lvl {
+      color: var(--blue);
+    }
+
+    .m-bar {
+      height: 6px;
+      background: #1a1f2b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .m-bar-fill {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.3s ease;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* XP Rules Banner */
+    .xp-rules {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .xp-rules strong {
+      color: var(--text);
+    }
+
+    /* Exercise Cards */
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .ex-title {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .ex-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .equip-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr 78px 40px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .set-row:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .set-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      background: var(--bg);
+      padding: 8px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input, .input-wrap select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .input-wrap input:focus, .input-wrap select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .input-wrap input:disabled, .input-wrap select:disabled {
+      opacity: 0.65;
+    }
+
+    .xp-preview {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .xp-preview.done {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .check-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn.completed {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06210f;
+    }
+
+    .add-set-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-set-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Custom Exercise Form */
+    .custom-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-box h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .custom-box input, .custom-box select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* History Tab */
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .log-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .log-xp {
+      font-weight: 900;
+      color: var(--green);
+      font-size: 0.9rem;
+    }
+
+    /* Rest Timer Bar */
+    .rest-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 480px;
+      background: #181e2c;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      z-index: 50;
+    }
+
+    .rest-bar.active {
+      display: flex;
+    }
+
+    .rest-time {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rest-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rest-actions button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-title">DAWG</span>
+        <span class="brand-tag">Home RPG</span>
+      </div>
+      <button class="reset-btn" onclick="resetProgress()">Reset Save</button>
+    </header>
+
+    <!-- Character & Muscle Growth Arena -->
+    <section class="arena">
+      <div class="rank-row">
+        <div class="rank-badge">
+          <span class="lvl-pill" id="overall-lvl">LVL 1</span>
+          <span class="rank-name" id="rank-title">Skinny Pup</span>
+        </div>
+        <span class="xp-text" id="overall-xp-text">0 / 250 XP</span>
+      </div>
+      <div class="xp-bar-bg">
+        <div class="xp-bar-fill" id="overall-xp-bar"></div>
+      </div>
+
+      <div class="avatar-stage">
+        <div class="svg-wrap">
+          <div class="xp-toast" id="xp-toast">+0 XP</div>
+          <!-- Dynamic SVG Character whose proportions grow with muscle XP -->
+          <svg id="dawg-svg" viewBox="0 0 200 240" width="185" height="225">
+            <defs>
+              <linearGradient id="furGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9ca3af" />
+                <stop offset="100%" stop-color="#4b5563" />
+              </linearGradient>
+              <linearGradient id="muscleHighlight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d1d5db" />
+                <stop offset="100%" stop-color="#6b7280" />
+              </linearGradient>
+              <linearGradient id="shortsGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff4d2e" />
+                <stop offset="100%" stop-color="#991b1b" />
+              </linearGradient>
+            </defs>
+
+            <!-- Floor Shadow -->
+            <ellipse cx="100" cy="226" rx="54" ry="8" fill="rgba(0,0,0,0.45)" />
+
+            <!-- Lats / V-Taper Back (scales with Pull XP) -->
+            <path id="svg-lats" d="M 74 72 L 126 72 L 114 128 L 86 128 Z" fill="#374151" />
+
+            <!-- Legs / Quads (scales with Legs XP) -->
+            <rect id="svg-leg-l" x="80" y="146" width="16" height="68" rx="8" fill="url(#furGrad)" />
+            <rect id="svg-leg-r" x="104" y="146" width="16" height="68" rx="8" fill="url(#furGrad)" />
+
+            <!-- Shorts -->
+            <path id="svg-shorts" d="M 78 130 L 122 130 L 125 162 L 103 162 L 100 148 L 97 162 L 75 162 Z" fill="url(#shortsGrad)" />
+
+            <!-- Torso / Core (scales with Push & Legs XP) -->
+            <path id="svg-torso" d="M 76 68 L 124 68 L 118 132 L 82 132 Z" fill="url(#furGrad)" />
+
+            <!-- Pecs / Chest Plates (scales with Push XP) -->
+            <rect id="svg-pec-l" x="81" y="74" width="18" height="20" rx="6" fill="url(#muscleHighlight)" stroke="#374151" stroke-width="1.5" />
+            <rect id="svg-pec-r" x="101" y="74" width="18" height="20" rx="6" fill="url(#muscleHighlight)" stroke="#374151" stroke-width="1.5" />
+
+            <!-- 6-Pack Abs (scales with Core/Legs XP) -->
+            <g id="svg-abs" opacity="0.25">
+              <rect x="89" y="98" width="9" height="7" rx="2" fill="#d1d5db" />
+              <rect x="102" y="98" width="9" height="7" rx="2" fill="#d1d5db" />
+              <rect x="89" y="108" width="9" height="7" rx="2" fill="#d1d5db" />
+              <rect x="102" y="108" width="9" height="7" rx="2" fill="#d1d5db" />
+              <rect x="89" y="118" width="9" height="7" rx="2" fill="#d1d5db" />
+              <rect x="102" y="118" width="9" height="7" rx="2" fill="#d1d5db" />
+            </g>
+
+            <!-- Traps / Neck (scales with Pull + Push) -->
+            <polygon id="svg-traps" points="86,68 100,56 114,68" fill="#6b7280" />
+
+            <!-- Arms & Shoulders (scales with Arms/Push/Pull XP) -->
+            <circle id="svg-delt-l" cx="72" cy="75" r="10" fill="url(#muscleHighlight)" />
+            <circle id="svg-delt-r" cx="128" cy="75" r="10" fill="url(#muscleHighlight)" />
+            <rect id="svg-arm-l" x="62" y="78" width="13" height="54" rx="6.5" fill="url(#furGrad)" />
+            <rect id="svg-arm-r" x="125" y="78" width="13" height="54" rx="6.5" fill="url(#furGrad)" />
+
+            <!-- DAWG Head -->
+            <g id="svg-head">
+              <!-- Ears -->
+              <polygon points="81,34 73,16 90,26" fill="#374151" />
+              <polygon points="119,34 127,16 110,26" fill="#374151" />
+              <!-- Cranium -->
+              <rect x="80" y="26" width="40" height="36" rx="14" fill="url(#muscleHighlight)" />
+              <!-- Snout -->
+              <rect x="88" y="42" width="24" height="16" rx="7" fill="#e5e7eb" />
+              <ellipse cx="100" cy="45" rx="5" ry="3.5" fill="#111827" />
+              <!-- Fierce Eyes -->
+              <polygon points="86,37 95,40 86,41" fill="#ff4d2e" />
+              <polygon points="114,37 105,40 114,41" fill="#ff4d2e" />
+              <!-- Collar -->
+              <rect x="86" y="61" width="28" height="6" rx="3" fill="#ff4d2e" />
+              <circle cx="100" cy="67" r="3" fill="#f59e0b" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="muscle-stats">
+          <div class="m-stat">
+            <div class="m-stat-top">
+              <span>CHEST / PUSH</span>
+              <span class="m-stat-lvl" id="push-lvl">Lv 1</span>
+            </div>
+            <div class="m-bar"><div class="m-bar-fill" id="push-bar" style="width:0%"></div></div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-top">
+              <span>BACK / PULL</span>
+              <span class="m-stat-lvl" id="pull-lvl">Lv 1</span>
+            </div>
+            <div class="m-bar"><div class="m-bar-fill" id="pull-bar" style="width:0%"></div></div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-top">
+              <span>ARMS / DELTS</span>
+              <span class="m-stat-lvl" id="arms-lvl">Lv 1</span>
+            </div>
+            <div class="m-bar"><div class="m-bar-fill" id="arms-bar" style="width:0%"></div></div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-top">
+              <span>LEGS / CORE</span>
+              <span class="m-stat-lvl" id="legs-lvl">Lv 1</span>
+            </div>
+            <div class="m-bar"><div class="m-bar-fill" id="legs-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('push', this)">Push</button>
+      <button class="tab-btn" onclick="switchTab('pull', this)">Pull</button>
+      <button class="tab-btn" onclick="switchTab('legs', this)">Legs/Core</button>
+      <button class="tab-btn" onclick="switchTab('log', this)">Log</button>
+    </nav>
+
+    <!-- Dynamic XP Formula Explanation -->
+    <div class="xp-rules" id="xp-rules-banner">
+      <span>⚡ <strong>Effort-Based XP:</strong> Harder moves + higher reps/sec = more XP. 1 push-up = 2 XP.</span>
+    </div>
+
+    <!-- Workout Container -->
+    <main id="main-content"></main>
+  </div>
+
+  <!-- Auto Rest Timer -->
+  <div class="rest-bar" id="rest-bar">
+    <div>
+      <div style="font-size:0.7rem;color:var(--muted);font-weight:700;">REST TIMER</div>
+      <div class="rest-time" id="rest-display">01:15</div>
+    </div>
+    <div class="rest-actions">
+      <button onclick="adjustRest(-15)">-15s</button>
+      <button onclick="adjustRest(15)">+15s</button>
+      <button onclick="stopRest()" style="border-color:var(--accent);color:var(--accent);">Skip</button>
+    </div>
+  </div>
+
+  <script>
+    // Effort-scaled exercise database:
+    // baseRate: XP per rep (or per second for timed holds)
+    // maxReps: anti-spam cap per single set so nobody enters 9999 reps
+    const DEFAULT_WORKOUTS = {
+      push: [
+        {
+          id: "pushups",
+          name: "Standard Push-Ups",
+          equip: "Floor / Bodyweight",
+          muscle: "push",
+          secondary: "arms",
+          type: "reps",
+          baseRate: 2.0, // 1 pushup = 2 XP, 20 pushups = 40 XP
+          maxVal: 80,
+          sets: [
+            { val: 15, band: "none", done: false },
+            { val: 15, band: "none", done: false },
+            { val: 12, band: "none", done: false }
+          ]
+        },
+        {
+          id: "banded-pushups",
+          name: "Banded Push-Ups",
+          equip: "Elastic Band",
+          muscle: "push",
+          secondary: "arms",
+          type: "reps",
+          baseRate: 2.5, // Band resistance adds multiplier
+          maxVal: 60,
+          sets: [
+            { val: 12, band: "medium", done: false },
+            { val: 12, band: "medium", done: false }
+          ]
+        },
+        {
+          id: "pike-pushups",
+          name: "Pike Push-Ups",
+          equip: "Floor / Bodyweight",
+          muscle: "arms",
+          secondary: "push",
+          type: "reps",
+          baseRate: 2.8, // Harder shoulder/push leverage
+          maxVal: 45,
+          sets: [
+            { val: 10, band: "none", done: false },
+            { val: 10, band: "none", done: false }
+          ]
+        },
+        {
+          id: "band-tricep",
+          name: "Overhead Band Tricep Ext.",
+          equip: "Elastic Band",
+          muscle: "arms",
+          secondary: "push",
+          type: "reps",
+          baseRate: 1.4, // Isolation movement
+          maxVal: 60,
+          sets: [
+            { val: 15, band: "medium", done: false },
+            { val: 15, band: "medium", done: false }
+          ]
+        }
+      ],
+      pull: [
+        {
+          id: "pullups",
+          name: "Strict Pull-Ups",
+          equip: "Pull-Up Bar",
+          muscle: "pull",
+          secondary: "arms",
+          type: "reps",
+          baseRate: 5.5, // High difficulty: 1 pullup = 6 XP, 8 pullups = 44 XP
+          maxVal: 35,
+          sets: [
+            { val: 6, band: "none", done: false },
+            { val: 6, band: "none", done: false },
+            { val: 5, band: "none", done: false }
+          ]
+        },
+        {
+          id: "chinups",
+          name: "Chin-Ups",
+          equip: "Pull-Up Bar",
+          muscle: "pull",
+          secondary: "arms",
+          type: "reps",
+          baseRate: 5.0,
+          maxVal: 35,
+          sets: [
+            { val: 7, band: "none", done: false },
+            { val: 6, band: "none", done: false }
+          ]
+        },
+        {
+          id: "band-rows",
+          name: "Banded Bent-Over Rows",
+          equip: "Elastic Band",
+          muscle: "pull",
+          secondary: "arms",
+          type: "reps",
+          baseRate: 1.6,
+          maxVal: 60,
+          sets: [
+            { val: 15, band: "heavy", done: false },
+            { val: 15, band: "heavy", done: false }
+          ]
+        },
+        {
+          id: "band-curls",
+          name: "Elastic Band Bicep Curls",
+          equip: "Elastic Band",
+          muscle: "arms",
+          secondary: "pull",
+          type: "reps",
+          baseRate: 1.3,
+          maxVal: 60,
+          sets: [
+            { val: 15, band: "medium", done: false },
+            { val: 15, band: "medium", done: false }
+          ]
+        }
+      ],
+      legs: [
+        {
+          id: "bulgarian-squat",
+          name: "Bulgarian Split Squats (Total)",
+          equip: "Chair / Bodyweight",
+          muscle: "legs",
+          secondary: "legs",
+          type: "reps",
+          baseRate: 2.2, // Total reps across both legs
+          maxVal: 60,
+          sets: [
+            { val: 16, band: "none", done: false },
+            { val: 16, band: "none", done: false },
+            { val: 16, band: "none", done: false }
+          ]
+        },
+        {
+          id: "band-rdl",
+          name: "Banded Romanian Deadlifts",
+          equip: "Elastic Band",
+          muscle: "legs",
+          secondary: "pull",
+          type: "reps",
+          baseRate: 1.8,
+          maxVal: 60,
+          sets: [
+            { val: 15, band: "heavy", done: false },
+            { val: 15, band: "heavy", done: false }
+          ]
+        },
+        {
+          id: "hanging-leg-raise",
+          name: "Hanging Knee / Leg Raises",
+          equip: "Pull-Up Bar",
+          muscle: "legs",
+          secondary: "pull",
+          type: "reps",
+          baseRate: 3.2,
+          maxVal: 40,
+          sets: [
+            { val: 10, band: "none", done: false },
+            { val: 10, band: "none", done: false }
+          ]
+        },
+        {
+          id: "plank-hold",
+          name: "RKC Plank Hold",
+          equip: "Floor / Bodyweight",
+          muscle: "legs",
+          secondary: "push",
+          type: "sec",
+          baseRate: 0.65, // 10 sec = 7 XP, 60 sec = 39 XP
+          maxVal: 180,
+          sets: [
+            { val: 45, band: "none", done: false },
+            { val: 45, band: "none", done: false }
+          ]
+        }
+      ]
+    };
+
+    const BAND_MULTIPLIERS = {
+      none: { label: "No Band", mult: 1.0 },
+      light: { label: "Light Band", mult: 1.15 },
+      medium: { label: "Med Band", mult: 1.3 },
+      heavy: { label: "Heavy Band", mult: 1.5 }
+    };
+
+    const RANKS = [
+      { minLvl: 1, title: "Skinny Pup" },
+      { minLvl: 3, title: "Stray Grinder" },
+      { minLvl: 6, title: "Bar Regular" },
+      { minLvl: 10, title: "Iron Hound" },
+      { minLvl: 15, title: "Alpha Dawg" },
+      { minLvl: 22, title: "Apex Beast" }
+    ];
+
+    // Load or initialize state
+    let state = JSON.parse(localStorage.getItem("dawg_home_rpg_v2")) || {
+      totalXp: 0,
+      muscles: {
+        push: 0,
+        pull: 0,
+        arms: 0,
+        legs: 0
+      },
+      workouts: JSON.parse(JSON.stringify(DEFAULT_WORKOUTS)),
+      logs: []
+    };
+
+    let currentTab = "push";
+    let restSeconds = 0;
+    let restInterval = null;
+
+    function saveState() {
+      localStorage.setItem("dawg_home_rpg_v2", JSON.stringify(state));
+    }
+
+    // Calculate XP based strictly on actual effort (reps/sec * difficulty * band tension)
+    function calculateSetXP(exercise, set) {
+      const cleanVal = Math.max(0, Math.min(Number(set.val) || 0, exercise.maxVal));
+      if (cleanVal === 0) return 0;
+      const bandMult = BAND_MULTIPLIERS[set.band]?.mult || 1.0;
+      const raw = cleanVal * exercise.baseRate * bandMult;
+      return Math.max(1, Math.round(raw));
+    }
+
+    // Progressive leveling curve (harder as you grow)
+    function getLevelInfo(xp, stepBase = 250) {
+      let lvl = 1;
+      let remaining = xp;
+      let needed = stepBase;
+      while (remaining >= needed) {
+        remaining -= needed;
+        lvl++;
+        needed = Math.round(stepBase * Math.pow(1.18, lvl - 1));
+      }
+      return {
+        lvl,
+        current: remaining,
+        needed,
+        pct: Math.min(100, Math.round((remaining / needed) * 100))
+      };
+    }
+
+    function updateCharacterUI() {
+      const overall = getLevelInfo(state.totalXp, 250);
+      document.getElementById("overall-lvl").textContent = `LVL ${overall.lvl}`;
+      document.getElementById("overall-xp-text").textContent = `${overall.current} / ${overall.needed} XP`;
+      document.getElementById("overall-xp-bar").style.width = `${overall.pct}%`;
+
+      let rank = RANKS[0].title;
+      for (const r of RANKS) {
+        if (overall.lvl >= r.minLvl) rank = r.title;
+      }
+      document.getElementById("rank-title").textContent = rank;
+
+      // Muscle bars
+      const pushInfo = getLevelInfo(state.muscles.push, 140);
+      const pullInfo = getLevelInfo(state.muscles.pull, 140);
+      const armsInfo = getLevelInfo(state.muscles.arms, 140);
+      const legsInfo = getLevelInfo(state.muscles.legs, 140);
+
+      document.getElementById("push-lvl").textContent = `Lv ${pushInfo.lvl}`;
+      document.getElementById("push-bar").style.width = `${pushInfo.pct}%`;
+
+      document.getElementById("pull-lvl").textContent = `Lv ${pullInfo.lvl}`;
+      document.getElementById("pull-bar").style.width = `${pullInfo.pct}%`;
+
+      document.getElementById("arms-lvl").textContent = `Lv ${armsInfo.lvl}`;
+      document.getElementById("arms-bar").style.width = `${armsInfo.pct}%`;
+
+      document.getElementById("legs-lvl").textContent = `Lv ${legsInfo.lvl}`;
+      document.getElementById("legs-bar").style.width = `${legsInfo.pct}%`;
+
+      // Scale character SVG proportions smoothly (capped cleanly so SVG never breaks)
+      const gPush = Math.min(pushInfo.lvl - 1, 14);
+      const gPull = Math.min(pullInfo.lvl - 1, 14);
+      const gArms = Math.min(armsInfo.lvl - 1, 14);
+      const gLegs = Math.min(legsInfo.lvl - 1, 14);
+
+      // Pecs & Torso width
+      const pecW = 18 + gPush * 0.75;
+      const pecH = 20 + gPush * 0.45;
+      document.getElementById("svg-pec-l").setAttribute("x", 99 - pecW);
+      document.getElementById("svg-pec-l").setAttribute("width", pecW);
+      document.getElementById("svg-pec-l").setAttribute("height", pecH);
+
+      document.getElementById("svg-pec-r").setAttribute("x", 101);
+      document.getElementById("svg-pec-r").setAttribute("width", pecW);
+      document.getElementById("svg-pec-r").setAttribute("height", pecH);
+
+      const shoulderHalf = 24 + (gPush + gPull) * 0.65;
+      document.getElementById("svg-torso").setAttribute(
+        "d",
+        `M ${100 - shoulderHalf} 68 L ${100 + shoulderHalf} 68 L ${118 + gLegs * 0.3} 132 L ${82 - gLegs * 0.3} 132 Z`
+      );
+
+      // V-Taper Lats
+      const latSpread = 26 + gPull * 1.35;
+      document.getElementById("svg-lats").setAttribute(
+        "d",
+        `M ${100 - latSpread} 72 L ${100 + latSpread} 72 L 114 128 L 86 128 Z`
+      );
+
+      // Traps
+      document.getElementById("svg-traps").setAttribute(
+        "points",
+        `${86 - gPull * 0.5},68 100,${56 - (gPull + gPush) * 0.25} ${114 + gPull * 0.5},68`
+      );
+
+      // Shoulders & Arms
+      const deltR = 10 + gArms * 0.55;
+      const armW = 13 + gArms * 0.65;
+      const armOffset = shoulderHalf + 2;
+      document.getElementById("svg-delt-l").setAttribute("cx", 100 - armOffset);
+      document.getElementById("svg-delt-l").setAttribute("r", deltR);
+      document.getElementById("svg-delt-r").setAttribute("cx", 100 + armOffset);
+      document.getElementById("svg-delt-r").setAttribute("r", deltR);
+
+      document.getElementById("svg-arm-l").setAttribute("x", 100 - armOffset - armW * 0.65);
+      document.getElementById("svg-arm-l").setAttribute("width", armW);
+      document.getElementById("svg-arm-r").setAttribute("x", 100 + armOffset - armW * 0.35);
+      document.getElementById("svg-arm-r").setAttribute("width", armW);
+
+      // Quads & Abs
+      const legW = 16 + gLegs * 0.65;
+      document.getElementById("svg-leg-l").setAttribute("x", 96 - legW);
+      document.getElementById("svg-leg-l").setAttribute("width", legW);
+      document.getElementById("svg-leg-r").setAttribute("x", 104);
+      document.getElementById("svg-leg-r").setAttribute("width", legW);
+
+      document.getElementById("svg-abs").setAttribute("opacity", Math.min(1, 0.25 + gLegs * 0.06));
+    }
+
+    function showXpToast(amount) {
+      const toast = document.getElementById("xp-toast");
+      toast.textContent = amount >= 0 ? `+${amount} XP` : `${amount} XP`;
+      toast.style.borderColor = amount >= 0 ? "var(--green)" : "var(--accent)";
+      toast.style.color = amount >= 0 ? "var(--green)" : "var(--accent)";
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMain();
+    }
+
+    function renderMain() {
+      const container = document.getElementById("main-content");
+      const banner = document.getElementById("xp-rules-banner");
+
+      if (currentTab === "log") {
+        banner.style.display = "none";
+        if (state.logs.length === 0) {
+          container.innerHTML = `<div class="ex-card" style="text-align:center;color:var(--muted);padding:28px;">No sets completed yet. Log some reps to earn XP.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="exercise-list">
+            ${state.logs
+              .slice()
+              .reverse()
+              .map(
+                log => `
+              <div class="log-item">
+                <div>
+                  <div class="log-title">${log.name}</div>
+                  <div class="log-sub">${log.detail} • ${log.time}</div>
+                </div>
+                <div class="log-xp">+${log.xp} XP</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+        return;
+      }
+
+      banner.style.display = "flex";
+      const list = state.workouts[currentTab] || [];
+
+      let html = `<div class="exercise-list">`;
+
+      list.forEach((ex, exIdx) => {
+        const unitLabel = ex.type === "sec" ? "sec" : "reps";
+        html += `
+          <div class="ex-card">
+            <div class="ex-header">
+              <div>
+                <div class="ex-title">${ex.name}</div>
+                <div class="ex-meta">${ex.baseRate} XP/${unitLabel} • Max ${ex.maxVal} ${unitLabel}/set</div>
+              </div>
+              <span class="equip-pill">${ex.equip}</span>
+            </div>
+        `;
+
+        ex.sets.forEach((s, setIdx) => {
+          const earnedOrPreview = s.done ? s.earnedXp : calculateSetXP(ex, s);
+          html += `
+            <div class="set-row">
+              <div class="set-num">${setIdx + 1}</div>
+              <div class="input-wrap">
+                <input
+                  type="number"
+                  min="1"
+                  max="${ex.maxVal}"
+                  value="${s.val}"
+                  ${s.done ? "disabled" : ""}
+                  onchange="updateSetVal('${currentTab}', ${exIdx}, ${setIdx}, this.value)"
+                  aria-label="${unitLabel}"
+                />
+              </div>
+              <div class="input-wrap">
+                <select
+                  ${s.done ? "disabled" : ""}
+                  onchange="updateSetBand('${currentTab}', ${exIdx}, ${setIdx}, this.value)"
+                >
+                  <option value="none" ${s.band === "none" ? "selected" : ""}>Bodyweight</option>
+                  <option value="light" ${s.band === "light" ? "selected" : ""}>Light Band</option>
+                  <option value="medium" ${s.band === "medium" ? "selected" : ""}>Med Band</option>
+                  <option value="heavy" ${s.band === "heavy" ? "selected" : ""}>Heavy Band</option>
+                </select>
+              </div>
+              <div class="xp-preview ${s.done ? "done" : ""}">+${earnedOrPreview} XP</div>
+              <button
+                class="check-btn ${s.done ? "completed" : ""}"
+                onclick="toggleSet('${currentTab}', ${exIdx}, ${setIdx})"
+                title="Complete Set"
+              >✓</button>
+            </div>
+          `;
+        });
+
+        html += `
+            <button class="add-set-btn" onclick="addSet('${currentTab}', ${exIdx})">+ Add Set</button>
+          </div>
+        `;
+      });
+
+      // Add Custom Exercise Form
+      html += `
+        <div class="custom-box">
+          <h3>+ Add Home / Bar / Band Move</h3>
+          <input type="text" id="custom-name" placeholder="Exercise name (e.g., Archer Push-Ups)" />
+          <div class="custom-grid">
+            <select id="custom-equip">
+              <option value="Pull-Up Bar">Pull-Up Bar</option>
+              <option value="Elastic Band">Elastic Band</option>
+              <option value="Floor / Bodyweight">Floor / Bodyweight</option>
+            </select>
+            <select id="custom-diff">
+              <option value="1.4">Isolation / Light (1.4 XP/rep)</option>
+              <option value="2.2" selected>Moderate Compound (2.2 XP/rep)</option>
+              <option value="4.5">Hard Calisthenics (4.5 XP/rep)</option>
+              <option value="0.65">Timed Hold (0.65 XP/sec)</option>
+            </select>
+          </div>
+          <button class="primary-btn" onclick="addCustomExercise()">Add to ${currentTab.toUpperCase()}</button>
+        </div>
+      </div>`;
+
+      container.innerHTML = html;
+    }
+
+    function updateSetVal(tab, exIdx, setIdx, rawVal) {
+      const ex = state.workouts[tab][exIdx];
+      let val = parseInt(rawVal, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > ex.maxVal) val = ex.maxVal;
+      ex.sets[setIdx].val = val;
+      saveState();
+      renderMain();
+    }
+
+    function updateSetBand(tab, exIdx, setIdx, band) {
+      state.workouts[tab][exIdx].sets[setIdx].band = band;
+      saveState();
+      renderMain();
+    }
+
+    function toggleSet(tab, exIdx, setIdx) {
+      const ex = state.workouts[tab][exIdx];
+      const set = ex.sets[setIdx];
+
+      if (!set.done) {
+        const xp = calculateSetXP(ex, set);
+        if (xp <= 0) return;
+
+        set.done = true;
+        set.earnedXp = xp;
+
+        // Award overall XP + split 75% primary muscle / 25% secondary muscle
+        state.totalXp += xp;
+        state.muscles[ex.muscle] += Math.round(xp * 0.75);
+        state.muscles[ex.secondary] += Math.max(1, Math.round(xp * 0.25));
+
+        const unit = ex.type === "sec" ? "sec" : "reps";
+        const bandText = set.band !== "none" ? ` (${BAND_MULTIPLIERS[set.band].label})` : "";
+        state.logs.push({
+          name: ex.name,
+          detail: `${set.val} ${unit}${bandText}`,
+          xp,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+
+        showXpToast(xp);
+        startRestTimer(75);
+      } else {
+        // Undo completed set and subtract exact XP awarded
+        const refund = set.earnedXp || 0;
+        set.done = false;
+        set.earnedXp = 0;
+
+        state.totalXp = Math.max(0, state.totalXp - refund);
+        state.muscles[ex.muscle] = Math.max(0, state.muscles[ex.muscle] - Math.round(refund * 0.75));
+        state.muscles[ex.secondary] = Math.max(0, state.muscles[ex.secondary] - Math.max(1, Math.round(refund * 0.25)));
+
+        showXpToast(-refund);
+      }
+
+      saveState();
+      updateCharacterUI();
+      renderMain();
+    }
+
+    function addSet(tab, exIdx) {
+      const sets = state.workouts[tab][exIdx].sets;
+      const last = sets[sets.length - 1] || { val: 10, band: "none" };
+      sets.push({ val: last.val, band: last.band, done: false });
+      saveState();
+      renderMain();
+    }
+
+    function addCustomExercise() {
+      const name = document.getElementById("custom-name").value.trim();
+      const equip = document.getElementById("custom-equip").value;
+      const baseRate = parseFloat(document.getElementById("custom-diff").value);
+      if (!name) return;
+
+      const isTimed = baseRate < 1;
+      const secondaryMap = { push: "arms", pull: "arms", legs: "push" };
+
+      state.workouts[currentTab].push({
+        id: "custom-" + Date.now(),
+        name,
+        equip,
+        muscle: currentTab,
+        secondary: secondaryMap[currentTab],
+        type: isTimed ? "sec" : "reps",
+        baseRate,
+        maxVal: isTimed ? 180 : 60,
+        sets: [{ val: isTimed ? 30 : 10, band: equip === "Elastic Band" ? "medium" : "none", done: false }]
+      });
+
+      saveState();
+      renderMain();
+    }
+
+    // Rest Timer
+    function startRestTimer(seconds) {
+      restSeconds = seconds;
+      const bar = document.getElementById("rest-bar");
+      bar.classList.add("active");
+      updateRestDisplay();
+
+      clearInterval(restInterval);
+      restInterval = setInterval(() => {
+        restSeconds--;
+        if (restSeconds <= 0) {
+          stopRest();
+        } else {
+          updateRestDisplay();
+        }
+      }, 1000);
+    }
+
+    function adjustRest(delta) {
+      restSeconds = Math.max(5, restSeconds + delta);
+      updateRestDisplay();
+    }
+
+    function stopRest() {
+      clearInterval(restInterval);
+      document.getElementById("rest-bar").classList.remove("active");
+    }
+
+    function updateRestDisplay() {
+      const m = String(Math.floor(restSeconds / 60)).padStart(2, "0");
+      const s = String(restSeconds % 60).padStart(2, "0");
+      document.getElementById("rest-display").textContent = `${m}:${s}`;
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset all character levels, muscle XP, and workout progress?")) return;
+      localStorage.removeItem("dawg_home_rpg_v2");
+      location.reload();
+    }
+
+    updateCharacterUI();
+    renderMain();
+  </script>
+</body>
+</html>
